@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APCP · Aquifer Portfolio Control Platform · Genuit Group</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { background: #080c14; color: #e2e8f0; font-family: 'DM Sans', sans-serif; }
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 2px; }
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.2} }
+@keyframes spin { to{transform:rotate(360deg)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+@keyframes collPulse { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0)} 50%{box-shadow:0 0 0 4px rgba(239,68,68,0.1)} }
+
+#app { display:flex; flex-direction:column; height:100vh; }
+
+/* ── HEADER ── */
+#header { display:flex; align-items:center; justify-content:space-between; padding:10px 20px; border-bottom:1px solid rgba(255,255,255,0.07); background:rgba(255,255,255,0.015); flex-shrink:0; flex-wrap:wrap; gap:6px; }
+#logo { width:28px; height:28px; border-radius:6px; background:linear-gradient(135deg,#6366f1,#8b5cf6); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff; box-shadow:0 0 14px rgba(99,102,241,0.4); flex-shrink:0; }
+#htitle { font-size:12px; font-weight:600; color:#f1f5f9; }
+#hsub { font-size:8px; color:#475569; letter-spacing:0.07em; text-transform:uppercase; margin-top:1px; }
+#header-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.spill { display:flex; align-items:center; gap:5px; }
+.sdot { width:6px; height:6px; border-radius:50%; animation:pulse 2s infinite; flex-shrink:0; }
+.stxt { font-size:8px; color:#475569; font-family:'IBM Plex Mono',monospace; letter-spacing:0.04em; white-space:nowrap; }
+#demo-badge { display:flex; align-items:center; gap:6px; padding:3px 9px; background:rgba(6,182,212,0.08); border:1px solid rgba(6,182,212,0.25); border-radius:4px; }
+#demo-badge span { font-size:8px; color:#22d3ee; font-family:'IBM Plex Mono',monospace; letter-spacing:0.05em; }
+#demo-badge button { background:none; border:none; color:#475569; cursor:pointer; font-size:10px; padding:0; line-height:1; }
+#demo-badge button:hover { color:#94a3b8; }
+#hiring-badge { display:flex; align-items:center; gap:5px; padding:3px 9px; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.25); border-radius:4px; }
+#hiring-badge span { font-size:8px; color:#fcd34d; font-family:'IBM Plex Mono',monospace; }
+
+/* ── TAB NAV ── */
+#tabnav { display:flex; align-items:center; gap:2px; padding:0 20px; border-bottom:1px solid rgba(255,255,255,0.07); flex-shrink:0; background:rgba(255,255,255,0.01); overflow-x:auto; }
+.tab { padding:9px 14px; font-size:11px; color:#475569; cursor:pointer; border-bottom:2px solid transparent; transition:all 0.15s; white-space:nowrap; user-select:none; }
+.tab:hover { color:#94a3b8; }
+.tab.active { color:#c7d2fe; border-bottom-color:#6366f1; }
+.tab.gbs-tab.active { color:#fcd34d; border-bottom-color:#f59e0b; }
+.tab.map-tab.active { color:#a5f3fc; border-bottom-color:#06b6d4; }
+
+/* ── BU FILTER ── */
+#bubar { display:flex; align-items:center; gap:6px; padding:6px 20px; border-bottom:1px solid rgba(255,255,255,0.05); flex-shrink:0; overflow-x:auto; }
+.bulbl { font-size:8px; color:#475569; letter-spacing:0.1em; text-transform:uppercase; white-space:nowrap; margin-right:2px; }
+.bubtn { padding:3px 10px; border-radius:20px; border:1px solid rgba(255,255,255,0.08); background:transparent; color:#64748b; font-size:10px; font-family:'DM Sans',sans-serif; cursor:pointer; transition:all 0.12s; white-space:nowrap; }
+.bubtn:hover { color:#94a3b8; border-color:rgba(255,255,255,0.14); }
+.bubtn.active { font-weight:500; }
+.bubtn[data-bu="ALL"].active { background:rgba(99,102,241,0.18); border-color:rgba(99,102,241,0.45); color:#c7d2fe; }
+.bubtn[data-bu="CMS"].active { background:rgba(20,184,166,0.12); border-color:rgba(20,184,166,0.4); color:#5eead4; }
+.bubtn[data-bu="WMS"].active { background:rgba(59,130,246,0.12); border-color:rgba(59,130,246,0.4); color:#93c5fd; }
+.bubtn[data-bu="SBS"].active { background:rgba(168,85,247,0.12); border-color:rgba(168,85,247,0.4); color:#d8b4fe; }
+.bubtn[data-bu="GBS"].active { background:rgba(245,158,11,0.12); border-color:rgba(245,158,11,0.4); color:#fcd34d; }
+.budivider { width:1px; height:13px; background:rgba(255,255,255,0.07); margin:0 2px; flex-shrink:0; }
+
+/* ── PANELS ── */
+#panels { display:flex; flex:1; overflow:hidden; }
+
+/* ── SIDEBAR ── */
+#sidebar { width:285px; border-right:1px solid rgba(255,255,255,0.07); display:flex; flex-direction:column; overflow:hidden; flex-shrink:0; }
+#summary { padding:12px 14px; border-bottom:1px solid rgba(255,255,255,0.05); flex-shrink:0; }
+.slbl { font-size:8px; color:#475569; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:8px; }
+#raggrid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; margin-bottom:7px; }
+.rc { border-radius:5px; padding:7px 4px; text-align:center; }
+.rn { font-size:17px; font-weight:700; font-family:'DM Serif Display',serif; }
+.rl { font-size:7px; color:#475569; margin-top:1px; }
+#budgetbar { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:5px; padding:7px 10px; display:flex; justify-content:space-between; }
+.bl2 { font-size:7px; color:#475569; margin-bottom:2px; }
+.bv { font-size:12px; font-weight:600; }
+
+/* ── COLLAPSIBLE COLLISION PANEL ── */
+#collpanel { border-bottom:1px solid rgba(255,255,255,0.05); flex-shrink:0; }
+#collpanel-hdr { display:flex; align-items:center; justify-content:space-between; padding:8px 14px; cursor:pointer; user-select:none; }
+#collpanel-hdr:hover { background:rgba(255,255,255,0.02); }
+.coll-hdr-left { display:flex; align-items:center; gap:7px; }
+.coll-hdr-lbl { font-size:8px; color:#fca5a5; letter-spacing:0.1em; text-transform:uppercase; }
+#coll-count { font-size:8px; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.25); color:#ef4444; border-radius:10px; padding:1px 6px; font-family:'IBM Plex Mono',monospace; }
+#coll-chevron { font-size:9px; color:#475569; display:inline-block; transition:transform 0.2s; }
+#coll-chevron.open { transform:rotate(180deg); }
+#coll-chevron.open { transform:rotate(180deg); }
+#collbody { overflow:hidden; transition:max-height 0.25s ease; }
+#collbody.collapsed { max-height:0; }
+#collbody.expanded { max-height:300px; }
+#collbody-inner { padding:0 14px 10px; }
+.ci { display:flex; align-items:flex-start; gap:6px; padding:5px 7px; border-radius:5px; margin-bottom:3px; background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.15); animation:collPulse 3s infinite; }
+.ciicon { font-size:8px; margin-top:1px; flex-shrink:0; }
+.citext { font-size:8px; color:#fca5a5; line-height:1.45; }
+.ciprojs { font-size:7px; color:#475569; margin-top:1px; font-family:'IBM Plex Mono',monospace; }
+.cigbs { font-size:7px; color:#d97706; margin-top:1px; }
+
+/* ── PROJECT LIST ── */
+#projlist { overflow-y:auto; padding:10px 14px; flex:1; }
+.pi { padding:7px 9px; border-radius:6px; margin-bottom:3px; cursor:pointer; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); transition:all 0.12s; position:relative; }
+.pi:hover { background:rgba(255,255,255,0.04); border-color:rgba(255,255,255,0.09); }
+.pi.active { background:rgba(99,102,241,0.1); border-color:rgba(99,102,241,0.3); }
+.pi.cflag { border-left:2px solid rgba(239,68,68,0.5); }
+.pi.gflag { border-left:2px solid rgba(245,158,11,0.5); }
+.pi.hidden { display:none; }
+.pirow { display:flex; justify-content:space-between; align-items:center; }
+.piname { font-size:10px; font-weight:500; color:#cbd5e1; }
+.pimeta { display:flex; justify-content:space-between; margin-top:2px; }
+.pitype { font-size:8px; color:#475569; }
+.piburn { font-size:8px; color:#475569; }
+.pidet { margin-top:7px; border-top:1px solid rgba(255,255,255,0.07); padding-top:7px; animation:fadeUp 0.2s ease; }
+.dr { display:flex; justify-content:space-between; margin-bottom:3px; }
+.dk { font-size:8px; color:#475569; }
+.dv { font-size:8px; color:#94a3b8; }
+.dv.ov { color:#ef4444; font-weight:600; }
+.dv.ar { color:#f59e0b; font-weight:600; }
+.riskitem { font-size:8px; color:#64748b; margin-top:2px; padding-left:5px; border-left:2px solid rgba(245,158,11,0.3); }
+.tag { font-size:7px; border-radius:3px; padding:1px 5px; margin-top:3px; display:inline-block; margin-right:2px; }
+.tc { color:#ef4444; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.2); }
+.tg { color:#f59e0b; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.2); }
+.tz { color:#fbbf24; background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.15); }
+.bupip { display:inline-block; width:5px; height:5px; border-radius:50%; margin-right:3px; vertical-align:middle; }
+/* collision tooltip */
+.coll-tip { position:absolute; right:28px; top:6px; background:#0f1320; border:1px solid rgba(239,68,68,0.3); border-radius:5px; padding:5px 8px; font-size:8px; color:#fca5a5; max-width:180px; line-height:1.4; z-index:100; display:none; pointer-events:none; }
+.pi:hover .coll-tip { display:block; }
+
+/* ── MAIN ── */
+#main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+#toolsbar { padding:6px 18px; border-bottom:1px solid rgba(255,255,255,0.06); background:rgba(99,102,241,0.02); display:flex; align-items:center; gap:8px; overflow-x:auto; flex-shrink:0; }
+.tl { font-size:7px; color:#475569; letter-spacing:0.1em; text-transform:uppercase; white-space:nowrap; }
+.tb { display:flex; align-items:center; gap:3px; padding:2px 7px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.07); border-radius:4px; white-space:nowrap; }
+.tdot { width:4px; height:4px; border-radius:50%; }
+.tnm { font-size:8px; font-family:'IBM Plex Mono',monospace; }
+.export-btn { margin-left:auto; padding:3px 10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:4px; color:#64748b; font-size:9px; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.12s; white-space:nowrap; flex-shrink:0; }
+.export-btn:hover { color:#94a3b8; border-color:rgba(255,255,255,0.18); }
+
+#querypanel { padding:11px 18px; border-bottom:1px solid rgba(255,255,255,0.06); flex-shrink:0; }
+#qbtns { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+.qb { padding:7px 12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09); border-radius:7px; cursor:pointer; color:#94a3b8; font-size:10px; font-family:'DM Sans',sans-serif; transition:all 0.12s; }
+.qb:hover { background:rgba(255,255,255,0.07); color:#cbd5e1; }
+.qb.active { background:rgba(99,102,241,0.18); border-color:rgba(99,102,241,0.45); color:#c7d2fe; }
+.qb.cbtn { border-color:rgba(239,68,68,0.25); color:#fca5a5; background:rgba(239,68,68,0.05); }
+.qb.cbtn.active { background:rgba(239,68,68,0.18); border-color:rgba(239,68,68,0.5); }
+.qb.gbtn { border-color:rgba(245,158,11,0.25); color:#fcd34d; background:rgba(245,158,11,0.05); }
+.qb.gbtn.active { background:rgba(245,158,11,0.18); border-color:rgba(245,158,11,0.5); }
+.qb:disabled { opacity:0.4; cursor:not-allowed; }
+
+#resparea { flex:1; overflow-y:auto; padding:16px 18px; }
+#emptystate { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; opacity:0.22; }
+#emptyicon { font-size:24px; margin-bottom:7px; }
+#emptytxt { font-size:11px; color:#475569; text-align:center; }
+#respcontent { animation:fadeUp 0.3s ease; }
+#tclist { margin-bottom:13px; }
+.tci { display:flex; align-items:center; gap:6px; border-radius:4px; padding:5px 9px; margin-bottom:3px; animation:fadeUp 0.3s ease; }
+.tcp { width:5px; height:5px; border-radius:50%; animation:pulse 1.5s infinite; }
+.tcl { font-size:8px; font-family:'IBM Plex Mono',monospace; }
+.tcn { font-size:9px; font-weight:600; font-family:'IBM Plex Mono',monospace; }
+.tcinp { font-size:8px; color:#475569; font-family:'IBM Plex Mono',monospace; }
+#loadind { display:flex; align-items:center; gap:7px; padding:4px 9px; }
+#spinner { width:10px; height:10px; border-radius:50%; border:2px solid rgba(99,102,241,0.2); border-top-color:#6366f1; animation:spin 0.8s linear infinite; }
+#loadtxt { font-size:8px; color:#475569; font-family:'IBM Plex Mono',monospace; }
+#clauderesp { background:rgba(255,255,255,0.025); border:1px solid rgba(255,255,255,0.08); border-radius:9px; padding:14px 17px; margin-bottom:9px; }
+#claudehdr { display:flex; align-items:center; gap:7px; margin-bottom:10px; }
+#claudelogo { width:18px; height:18px; border-radius:4px; background:linear-gradient(135deg,#6366f1,#8b5cf6); display:flex; align-items:center; justify-content:center; font-size:8px; font-weight:700; color:#fff; }
+#claudelbl { font-size:8px; font-weight:600; letter-spacing:0.07em; }
+#claudetxt { font-size:13px; line-height:1.8; color:#cbd5e1; }
+#footnote { padding:7px 11px; border-radius:6px; font-size:9px; }
+.fntitle { font-weight:600; }
+.fnbody { color:#475569; }
+
+/* ══════════════════════
+   NODE REGISTRY
+══════════════════════ */
+#noderegistry { flex:1; overflow-y:auto; padding:18px; display:none; }
+#noderegistry.visible { display:block; }
+.reg-section { margin-bottom:24px; }
+.reg-title { font-size:8px; color:#475569; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:11px; padding-bottom:5px; border-bottom:1px solid rgba(255,255,255,0.06); }
+.node-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.ncard { border-radius:8px; padding:12px 14px; border:1px solid; animation:fadeUp 0.3s ease; }
+.ncard.gbs { background:rgba(245,158,11,0.05); border-color:rgba(245,158,11,0.2); }
+.ncard.it { background:rgba(99,102,241,0.05); border-color:rgba(99,102,241,0.2); }
+.ncard.pmo { background:rgba(6,182,212,0.05); border-color:rgba(6,182,212,0.2); }
+.ncard.strategic { background:rgba(255,255,255,0.02); border-color:rgba(255,255,255,0.1); }
+.ntype { font-size:8px; text-transform:uppercase; letter-spacing:0.1em; font-weight:600; margin-bottom:5px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.ntype.gbs { color:#f59e0b; }
+.ntype.it { color:#818cf8; }
+.ntype.pmo { color:#22d3ee; }
+.ntype.strategic { color:#94a3b8; }
+.peer-badge { font-size:7px; background:rgba(99,102,241,0.12); border:1px solid rgba(99,102,241,0.25); color:#818cf8; border-radius:3px; padding:1px 5px; font-weight:500; }
+.hiring-badge { font-size:7px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.25); color:#fcd34d; border-radius:3px; padding:1px 5px; font-weight:500; }
+.nname { font-size:13px; font-weight:600; color:#f1f5f9; margin-bottom:2px; }
+.nrole { font-size:9px; color:#64748b; margin-bottom:8px; }
+.ndivider { height:1px; background:rgba(255,255,255,0.06); margin-bottom:7px; }
+.nrow { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:3px; }
+.nk { font-size:8px; color:#475569; }
+.nv { font-size:8px; color:#94a3b8; font-weight:500; }
+.nbadge { font-size:7px; padding:1px 6px; border-radius:3px; font-weight:500; }
+.nb-green { background:rgba(34,197,94,0.12); color:#22c55e; border:1px solid rgba(34,197,94,0.2); }
+.nb-amber { background:rgba(245,158,11,0.12); color:#f59e0b; border:1px solid rgba(245,158,11,0.2); }
+.nb-red { background:rgba(239,68,68,0.12); color:#ef4444; border:1px solid rgba(239,68,68,0.2); }
+.nb-blue { background:rgba(99,102,241,0.12); color:#818cf8; border:1px solid rgba(99,102,241,0.2); }
+.nb-cyan { background:rgba(6,182,212,0.12); color:#22d3ee; border:1px solid rgba(6,182,212,0.2); }
+.nb-grey { background:rgba(255,255,255,0.06); color:#64748b; border:1px solid rgba(255,255,255,0.1); }
+
+.sites-table { width:100%; border-collapse:collapse; font-size:9px; }
+.sites-table th { font-size:7px; color:#475569; text-align:left; padding:5px 9px; letter-spacing:0.08em; text-transform:uppercase; border-bottom:1px solid rgba(255,255,255,0.07); }
+.sites-table td { padding:6px 9px; border-bottom:1px solid rgba(255,255,255,0.04); color:#94a3b8; vertical-align:middle; }
+.sites-table tr:hover td { background:rgba(255,255,255,0.02); }
+.site-status { display:inline-flex; align-items:center; gap:4px; }
+.site-sdot { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
+
+.gw-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; }
+.gw-card { background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.07); border-radius:7px; padding:10px 12px; }
+.gw-title { font-size:9px; font-weight:600; color:#c7d2fe; margin-bottom:4px; }
+.gw-desc { font-size:8px; color:#475569; line-height:1.5; margin-bottom:6px; }
+.gw-mechanism { font-size:7px; color:#6366f1; font-family:'IBM Plex Mono',monospace; }
+
+/* Gate Zero — peer coordination */
+.gz-box { background:rgba(245,158,11,0.05); border:1px solid rgba(245,158,11,0.18); border-radius:8px; padding:13px 15px; }
+.gz-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:9px; flex-wrap:wrap; gap:5px; }
+.gz-title { font-size:10px; font-weight:600; color:#fcd34d; }
+.gz-badge { font-size:7px; color:#92400e; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.2); border-radius:3px; padding:2px 7px; font-family:'IBM Plex Mono',monospace; }
+.gz-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.gz-item { background:rgba(245,158,11,0.04); border:1px solid rgba(245,158,11,0.1); border-radius:6px; padding:9px 11px; }
+.gz-q { font-size:8px; font-weight:600; color:#fbbf24; margin-bottom:4px; }
+.gz-a { font-size:8px; color:#78716c; line-height:1.5; }
+
+/* ══════════════════════
+   CONSTELLATION MAP
+══════════════════════ */
+#constmap { flex:1; overflow-y:auto; padding:18px; display:none; }
+#constmap.visible { display:block; }
+#constmap-controls { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+#constmap-controls span { font-size:9px; color:#475569; }
+.collapse-all-btn { padding:4px 11px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:4px; color:#64748b; font-size:9px; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.12s; }
+.collapse-all-btn:hover { color:#94a3b8; border-color:rgba(255,255,255,0.18); }
+.kbd-hint { font-size:8px; color:#334155; margin-left:6px; font-family:'IBM Plex Mono',monospace; }
+
+/* collapsible sections */
+.map-section { margin-bottom:16px; }
+.map-section-hdr { display:flex; align-items:center; justify-content:space-between; cursor:pointer; padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.06); margin-bottom:0; user-select:none; }
+.map-section-hdr:hover { opacity:0.85; }
+.map-section-title { font-size:8px; color:#475569; letter-spacing:0.12em; text-transform:uppercase; }
+.map-chevron { font-size:9px; color:#475569; transition:transform 0.2s; }
+.map-chevron.open { transform:rotate(180deg); }
+.map-body { overflow:hidden; transition:max-height 0.3s ease; }
+.map-body.expanded { max-height:2000px; padding-top:12px; }
+.map-body.collapsed { max-height:0; }
+
+.map-intro { font-size:11px; color:#475569; line-height:1.7; max-width:680px; }
+.map-intro strong { color:#94a3b8; }
+
+.const-diagram { width:100%; border:1px solid rgba(255,255,255,0.07); border-radius:9px; background:rgba(255,255,255,0.01); overflow:hidden; }
+.const-svg { width:100%; height:360px; }
+
+.two-domains { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.domain-card { border-radius:8px; padding:14px; border:1px solid; }
+.domain-card.transactional { background:rgba(99,102,241,0.05); border-color:rgba(99,102,241,0.18); }
+.domain-card.operational { background:rgba(245,158,11,0.05); border-color:rgba(245,158,11,0.18); }
+.domain-title { font-size:10px; font-weight:600; margin-bottom:3px; }
+.domain-title.t { color:#818cf8; }
+.domain-title.o { color:#f59e0b; }
+.domain-sub { font-size:8px; color:#475569; margin-bottom:9px; }
+.domain-rows { display:flex; flex-direction:column; gap:5px; }
+.domain-row { display:flex; justify-content:space-between; gap:8px; }
+.domain-k { font-size:8px; color:#475569; flex-shrink:0; }
+.domain-v { font-size:8px; color:#94a3b8; text-align:right; }
+
+.principle-box { background:rgba(6,182,212,0.05); border:1px solid rgba(6,182,212,0.18); border-radius:8px; padding:13px 15px; }
+.principle-title { font-size:10px; font-weight:600; color:#22d3ee; margin-bottom:8px; }
+.principle-sentences { display:flex; flex-direction:column; gap:5px; }
+.ps { display:flex; gap:9px; align-items:flex-start; }
+.ps-num { font-size:8px; color:#06b6d4; font-family:'IBM Plex Mono',monospace; font-weight:600; flex-shrink:0; margin-top:2px; }
+.ps-txt { font-size:11px; color:#cbd5e1; line-height:1.6; }
+
+/* Kalet quote */
+.kalet-quote { background:rgba(245,158,11,0.04); border:1px solid rgba(245,158,11,0.15); border-radius:8px; padding:14px 16px; }
+.kq-text { font-size:12px; color:#d97706; line-height:1.7; font-style:italic; margin-bottom:8px; }
+.kq-text strong { color:#fbbf24; font-style:normal; }
+.kq-attr { font-size:9px; color:#78716c; }
+.kq-implication { margin-top:9px; padding-top:9px; border-top:1px solid rgba(245,158,11,0.12); font-size:10px; color:#475569; line-height:1.6; }
+.kq-implication strong { color:#94a3b8; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HEADER -->
+<div id="header">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div id="logo">A</div>
+    <div>
+      <div id="htitle">APCP</div>
+      <div id="hsub">Aquifer Portfolio Control Platform · Genuit Group plc</div>
+    </div>
+  </div>
+  <div id="header-right">
+    <div id="demo-badge">
+      <span>DEMO MODE · SIMULATED REASONING</span>
+      <button onclick="document.getElementById('demo-badge').style.display='none'" title="Dismiss">✕</button>
+    </div>
+    <div id="hiring-badge">
+      <span>⚙ GBS HIRING · TRANSFORMATIONAL LEADER</span>
+    </div>
+    <div class="spill"><div class="sdot" style="background:#22c55e"></div><span class="stxt">MCP · 6 TOOLS</span></div>
+    <div class="spill"><div class="sdot" style="background:#f59e0b;animation-delay:0.5s"></div><span class="stxt">GBS NODE</span></div>
+    <div class="spill"><div class="sdot" style="background:#22d3ee;animation-delay:1s"></div><span class="stxt">AQUIFER</span></div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div id="tabnav">
+  <div class="tab active" data-tab="portfolio">📊 Portfolio View</div>
+  <div class="tab gbs-tab" data-tab="registry">⚙ Aquifer Node Registry</div>
+  <div class="tab map-tab" data-tab="map">◈ Constellation Map</div>
+</div>
+
+<!-- BU FILTER -->
+<div id="bubar">
+  <span class="bulbl">Filter</span>
+  <button class="bubtn active" data-bu="ALL">All</button>
+  <div class="budivider"></div>
+  <button class="bubtn" data-bu="CMS">🌿 CMS</button>
+  <button class="bubtn" data-bu="WMS">💧 WMS</button>
+  <button class="bubtn" data-bu="SBS">🏗 SBS</button>
+  <div class="budivider"></div>
+  <button class="bubtn" data-bu="GBS">⚙ GBS Dependencies</button>
+</div>
+
+<div id="panels">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div id="summary">
+      <div class="slbl">Portfolio Health</div>
+      <div id="raggrid">
+        <div class="rc" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2)"><div class="rn" style="color:#ef4444" id="cntR">2</div><div class="rl">Red</div></div>
+        <div class="rc" style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2)"><div class="rn" style="color:#f59e0b" id="cntA">3</div><div class="rl">Amber</div></div>
+        <div class="rc" style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2)"><div class="rn" style="color:#22c55e" id="cntG">3</div><div class="rl">Green</div></div>
+      </div>
+      <div id="budgetbar">
+        <div><div class="bl2">Total Budget</div><div class="bv">£6.51M</div></div>
+        <div style="text-align:right"><div class="bl2">Committed</div><div class="bv" style="color:#f59e0b">£4.31M</div></div>
+      </div>
+    </div>
+
+    <!-- COLLAPSIBLE COLLISION PANEL -->
+    <div id="collpanel">
+      <div id="collpanel-hdr" onclick="toggleColl()">
+        <div class="coll-hdr-left">
+          <span style="font-size:9px">⚡</span>
+          <span class="coll-hdr-lbl">Live Collision Warnings</span>
+          <span id="coll-count">3</span>
+        </div>
+        <span id="coll-chevron" class="open">▾</span>
+      </div>
+      <div id="collbody" class="expanded">
+        <div id="collbody-inner">
+          <div class="ci"><div class="ciicon">⚠</div><div><div class="citext">UX resource shared across concurrent at-risk milestones</div><div class="ciprojs">P002 Digital Portal ↔ P005 Workforce Analytics</div></div></div>
+          <div class="ci"><div class="ciicon">⚠</div><div><div class="citext">CFO sponsoring two projects with simultaneous overrun risk</div><div class="ciprojs">P001 ERP Consolidation ↔ P008 BI Reporting</div><div class="cigbs">⚙ ERP is a GBS dependency — peer coordination required</div></div></div>
+          <div class="ci"><div class="ciicon">⚠</div><div><div class="citext">CTO bandwidth split: Red closure + new Planning phase</div><div class="ciprojs">P006 Cybersecurity Uplift ↔ P003 Network Refresh</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUARTERLY COLLISION FORECAST -->
+    <div id="quarterlyPanel" style="border-bottom:1px solid rgba(255,255,255,0.05);flex-shrink:0;">
+      <div id="quarterly-hdr" onclick="toggleQuarterly()" style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;cursor:pointer;user-select:none;">
+        <div style="display:flex;align-items:center;gap:7px;">
+          <span style="font-size:9px">📅</span>
+          <span class="slbl" style="margin-bottom:0;color:#fcd34d">Quarterly Collision Forecast</span>
+          <span id="quarterly-count" style="font-size:8px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.25);color:#f59e0b;border-radius:10px;padding:1px 6px;font-family:'IBM Plex Mono',monospace">0</span>
+        </div>
+        <span id="quarterly-chevron" style="font-size:9px;color:#475569;display:inline-block;transition:transform 0.2s;" class="open">▾</span>
+      </div>
+      <div id="quarterly-body" style="overflow:hidden;max-height:300px;transition:max-height 0.25s ease;">
+        <div id="quarterlyContent" style="padding:0 14px 10px;font-size:8px;"></div>
+      </div>
+    </div>
+
+    <div id="projlist"><div class="slbl">Active Projects</div></div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+
+    <!-- PORTFOLIO PANEL -->
+    <div id="portfoliopanel" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+      <div id="toolsbar">
+        <span class="tl">MCP</span>
+        <div class="tb" style="border-color:rgba(99,102,241,0.22)"><div class="tdot" style="background:#6366f1"></div><span class="tnm" style="color:#818cf8">get_portfolio_health</span></div>
+        <div class="tb" style="border-color:rgba(99,102,241,0.22)"><div class="tdot" style="background:#6366f1"></div><span class="tnm" style="color:#818cf8">get_at_risk_projects</span></div>
+        <div class="tb" style="border-color:rgba(99,102,241,0.22)"><div class="tdot" style="background:#6366f1"></div><span class="tnm" style="color:#818cf8">recommend_intervention</span></div>
+        <div class="tb" style="border-color:rgba(99,102,241,0.22)"><div class="tdot" style="background:#6366f1"></div><span class="tnm" style="color:#818cf8">explain_spend_alignment</span></div>
+        <div class="tb" style="border-color:rgba(239,68,68,0.28);background:rgba(239,68,68,0.04)"><div class="tdot" style="background:#ef4444"></div><span class="tnm" style="color:#fca5a5">detect_resource_collisions</span></div>
+        <div class="tb" style="border-color:rgba(245,158,11,0.28);background:rgba(245,158,11,0.04)" title="GBS · 3P toolkit · data simplification · peer coordination"><div class="tdot" style="background:#f59e0b"></div><span class="tnm" style="color:#fcd34d">get_gbs_dependencies</span></div>
+        <button class="export-btn" onclick="exportView()">↗ Export View</button>
+      </div>
+      <div id="querypanel">
+        <div class="slbl">Executive Queries — Select to invoke reasoning</div>
+        <div id="qbtns">
+          <button class="qb" data-query="risk">⚠ What's at risk and why?</button>
+          <button class="qb" data-query="intervene">🎯 Which project needs intervention first?</button>
+          <button class="qb" data-query="spend">£ Where is spend misaligned?</button>
+          <button class="qb cbtn" data-query="collision">⚡ Where are projects creating hidden risk for each other?</button>
+          <button class="qb gbtn" data-query="gbs">⚙ Which IT projects are GBS programme dependencies?</button>
+        </div>
+      </div>
+      <div id="resparea">
+        <div id="emptystate"><div id="emptyicon">◈</div><div id="emptytxt">Select a query to invoke the reasoning layer</div></div>
+        <div id="respcontent" style="display:none">
+          <div id="tclist"><div class="slbl">Tool Invocation</div><div id="tcitems"></div>
+            <div id="loadind" style="display:none"><div id="spinner"></div><div id="loadtxt">reasoning...</div></div>
+          </div>
+          <div id="clauderesp" style="display:none">
+            <div id="claudehdr"><div id="claudelogo">C</div><div id="claudelbl">CLAUDE · APCP REASONING ENGINE</div></div>
+            <div id="claudetxt"></div>
+          </div>
+          <div id="footnote" style="display:none"><span class="fntitle" id="fntitle"></span><span class="fnbody" id="fnbody"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NODE REGISTRY -->
+    <div id="noderegistry">
+      <div class="reg-section">
+        <div class="reg-title">Constellation Nodes — Autonomous Actors</div>
+        <div class="node-grid">
+
+          <div class="ncard gbs">
+            <div class="ntype gbs">⚙ GBS Engine Node <span class="peer-badge">Peer to IT & Digital PMO</span> <span class="hiring-badge">Hiring · Transformational GBS Leader</span></div>
+            <div class="nname">Peter Kalet</div>
+            <div class="nrole">Accountable for Lean Business System Execution · Reports to Joe Vorih (CEO)</div>
+            <div class="ndivider"></div>
+            <div class="nrow"><span class="nk">Node ID</span><span class="nv" style="font-family:'IBM Plex Mono',monospace">GBS-001</span></div>
+            <div class="nrow"><span class="nk">Mandate</span><span class="nv">4–6 year benchmark-driven transformation horizon</span></div>
+            <div class="nrow"><span class="nk">Prioritisation</span><span class="nv">Customers → Colleagues → Shareholders</span></div>
+            <div class="nrow"><span class="nk">Toolkit</span><span class="nv">Lean · Kaizen · 3P · data simplification</span></div>
+            <div class="nrow"><span class="nk">Background</span><span class="nv">M&A · JVs · carve-outs · consolidation · packaging automation</span></div>
+            <div class="nrow"><span class="nk">Active BUs</span><span class="nv">CMS · WMS · SBS</span></div>
+            <div class="nrow"><span class="nk">Latest activity</span><span class="nv">3P event at Monodraught (CMS) · Apr 2026</span></div>
+            <div class="nrow"><span class="nk">Visibility status</span><span class="nbadge nb-green">Active</span></div>
+            <div class="nrow"><span class="nk">Reporting rhythm</span><span class="nv">Fortnightly</span></div>
+            <div class="nrow"><span class="nk">Peer coordination</span><span class="nbadge nb-amber">Gate Zero · both report to CEO</span></div>
+          </div>
+
+          <div class="ncard pmo">
+            <div class="ntype pmo">◈ PMO Governance Node <span class="peer-badge">Peer to GBS</span></div>
+            <div class="nname">Group Head IT & Digital PMO</div>
+            <div class="nrole">Constellation Architect · APCP Owner · CEO Reporting Line</div>
+            <div class="ndivider"></div>
+            <div class="nrow"><span class="nk">Node ID</span><span class="nv" style="font-family:'IBM Plex Mono',monospace">PMO-001</span></div>
+            <div class="nrow"><span class="nk">Scope</span><span class="nv">All nodes · all sites · both engines</span></div>
+            <div class="nrow"><span class="nk">Framework</span><span class="nv">APCP · Constellation Principle</span></div>
+            <div class="nrow"><span class="nk">Visibility status</span><span class="nbadge nb-cyan">Full admin</span></div>
+            <div class="nrow"><span class="nk">Gate Zero authority</span><span class="nbadge nb-green">Owns clearance protocol</span></div>
+            <div class="nrow"><span class="nk">Board interface</span><span class="nv">Single portfolio view</span></div>
+            <div class="nrow"><span class="nk">Escalation trigger</span><span class="nv">Gravity breach → Joe Vorih</span></div>
+          </div>
+
+          <div class="ncard it">
+            <div class="ntype it">💻 IT Node — CMS</div>
+            <div class="nname">IT Business Partner · CMS</div>
+            <div class="nrole">Climate Management Solutions · Nuaire · Monodraught</div>
+            <div class="ndivider"></div>
+            <div class="nrow"><span class="nk">Node ID</span><span class="nv" style="font-family:'IBM Plex Mono',monospace">IT-CMS-001</span></div>
+            <div class="nrow"><span class="nk">Active projects</span><span class="nv">P003 Network Refresh · P006 Cyber Uplift</span></div>
+            <div class="nrow"><span class="nk">Portfolio RAG</span><span class="nbadge nb-red">Red — P006 overdue</span></div>
+            <div class="nrow"><span class="nk">Visibility status</span><span class="nbadge nb-green">Active</span></div>
+            <div class="nrow"><span class="nk">Collision flag</span><span class="nbadge nb-amber">CTO bandwidth split</span></div>
+          </div>
+
+          <div class="ncard it">
+            <div class="ntype it">💻 IT Node — WMS</div>
+            <div class="nname">IT Business Partner · WMS</div>
+            <div class="nrole">Water Management Solutions · Polypipe · Sky Garden</div>
+            <div class="ndivider"></div>
+            <div class="nrow"><span class="nk">Node ID</span><span class="nv" style="font-family:'IBM Plex Mono',monospace">IT-WMS-001</span></div>
+            <div class="nrow"><span class="nk">Active projects</span><span class="nv">P002 Portal · P004 Data Warehouse · P008 BI</span></div>
+            <div class="nrow"><span class="nk">Portfolio RAG</span><span class="nbadge nb-amber">Amber — 3 at-risk</span></div>
+            <div class="nrow"><span class="nk">Visibility status</span><span class="nbadge nb-green">Active</span></div>
+            <div class="nrow"><span class="nk">Collision flag</span><span class="nbadge nb-red">UX resource · CFO sponsor</span></div>
+          </div>
+
+          <div class="ncard it">
+            <div class="ntype it">💻 IT Node — SBS</div>
+            <div class="nname">IT Business Partner · SBS</div>
+            <div class="nrole">Sustainable Building Solutions · Davidson Holdings · Barratt Redrow</div>
+            <div class="ndivider"></div>
+            <div class="nrow"><span class="nk">Node ID</span><span class="nv" style="font-family:'IBM Plex Mono',monospace">IT-SBS-001</span></div>
+            <div class="nrow"><span class="nk">Active projects</span><span class="nv">P001 ERP · P005 Workforce · P007 Supplier Auto</span></div>
+            <div class="nrow"><span class="nk">Portfolio RAG</span><span class="nbadge nb-red">Red — P001 overdue · GBS dep</span></div>
+            <div class="nrow"><span class="nk">Visibility status</span><span class="nbadge nb-green">Active</span></div>
+            <div class="nrow"><span class="nk">GBS dependency</span><span class="nbadge nb-amber">Gate Zero required on P001</span></div>
+          </div>
+
+          <div class="ncard strategic">
+            <div class="ntype strategic">◼ Strategic Node</div>
+            <div class="nname">Joe Vorih · Tim Pullen</div>
+            <div class="nrole">CEO · CFO · Both nodes report here</div>
+            <div class="ndivider"></div>
+            <div class="nrow"><span class="nk">Node ID</span><span class="nv" style="font-family:'IBM Plex Mono',monospace">EXEC-001</span></div>
+            <div class="nrow"><span class="nk">Function</span><span class="nv">Strategic gravity well</span></div>
+            <div class="nrow"><span class="nk">Escalation trigger</span><span class="nv">Unresolved collisions only</span></div>
+            <div class="nrow"><span class="nk">Revenue</span><span class="nv">£511M YTD · target £600M+</span></div>
+            <div class="nrow"><span class="nk">UOP target</span><span class="nv">£92–95M · margins sequential H2</span></div>
+            <div class="nrow"><span class="nk">M&A</span><span class="nv">Monodraught · Davidson · active pipeline</span></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SITES -->
+      <div class="reg-section">
+        <div class="reg-title">Site Registry — Where Nodes Collide</div>
+        <table class="sites-table">
+          <thead><tr><th>Site ID</th><th>Location</th><th>BU</th><th>Status</th><th>GBS Node</th><th>IT Node</th><th>Collision</th><th>Gate Zero</th></tr></thead>
+          <tbody>
+            <tr><td style="font-family:'IBM Plex Mono',monospace;font-size:8px">DON-001</td><td>Doncaster (Polypipe)</td><td><span style="color:#3b82f6">WMS</span></td><td><div class="site-status"><div class="site-sdot" style="background:#f59e0b"></div>Amber</div></td><td>GBS-001 Active</td><td>IT-WMS-001</td><td><span class="nbadge nb-amber">Resource</span></td><td><span class="nbadge nb-amber">Pending</span></td></tr>
+            <tr><td style="font-family:'IBM Plex Mono',monospace;font-size:8px">STO-001</td><td>Stonehouse (Nuaire)</td><td><span style="color:#14b8a6">CMS</span></td><td><div class="site-status"><div class="site-sdot" style="background:#ef4444"></div>Collision</div></td><td>GBS-001 Active</td><td>IT-CMS-001</td><td><span class="nbadge nb-red">Timing · Sponsor</span></td><td><span class="nbadge nb-red">Required</span></td></tr>
+            <tr><td style="font-family:'IBM Plex Mono',monospace;font-size:8px">AYL-001</td><td>Aylesford (Polypipe)</td><td><span style="color:#3b82f6">WMS</span></td><td><div class="site-status"><div class="site-sdot" style="background:#22c55e"></div>Sequenced</div></td><td>GBS-001 Planned</td><td>IT-WMS-001</td><td><span class="nbadge nb-green">None</span></td><td><span class="nbadge nb-green">Cleared</span></td></tr>
+            <tr><td style="font-family:'IBM Plex Mono',monospace;font-size:8px">BIR-001</td><td>Birmingham (Davidson)</td><td><span style="color:#a855f7">SBS</span></td><td><div class="site-status"><div class="site-sdot" style="background:#6b7280"></div>Unknown</div></td><td>NULL</td><td>IT-SBS-001</td><td><span class="nbadge nb-grey">Unassessed</span></td><td><span class="nbadge nb-grey">Not assessed</span></td></tr>
+            <tr><td style="font-family:'IBM Plex Mono',monospace;font-size:8px">MAN-001</td><td>Manchester (Monodraught)</td><td><span style="color:#14b8a6">CMS</span></td><td><div class="site-status"><div class="site-sdot" style="background:#22c55e"></div>GBS scoping</div></td><td>GBS-001 · 3P visit Apr 2026</td><td>NULL</td><td><span class="nbadge nb-grey">Unassessed</span></td><td><span class="nbadge nb-amber">Audit required</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- GRAVITY WELLS -->
+      <div class="reg-section">
+        <div class="reg-title">Gravity Wells — Alignment Without Command</div>
+        <div class="gw-grid">
+          <div class="gw-card"><div class="gw-title">Investment Committee Gates</div><div class="gw-desc">Funding approval thresholds that pull nodes into sequenced decisions.</div><div class="gw-mechanism">GRAVITY_BREACH → escalate</div></div>
+          <div class="gw-card"><div class="gw-title">Fortnightly Portfolio Rhythm</div><div class="gw-desc">Standard cadence. Automated prompts. Overdue flags. Dashboard refresh.</div><div class="gw-mechanism">DARK_NODE_ACTIVE → audit</div></div>
+          <div class="gw-card"><div class="gw-title">Unified RAG Definitions</div><div class="gw-desc">Common status language across all nodes. Mandatory rationale.</div><div class="gw-mechanism">SAME_SITE_SAME_QUARTER → flag</div></div>
+          <div class="gw-card"><div class="gw-title">Escalation Protocol</div><div class="gw-desc">Amber 2 periods = convene. Red 1 period = escalate. Auto-fires.</div><div class="gw-mechanism">DEPENDENCY_RISK → cascade alert</div></div>
+          <div class="gw-card"><div class="gw-title">Benefits Realisation</div><div class="gw-desc">Post-implementation reviews linked to roadmap items.</div><div class="gw-mechanism">RESOURCE_OVERLOAD → flag</div></div>
+          <div class="gw-card"><div class="gw-title">Gate Zero Protocol</div><div class="gw-desc">IT projects touching GBS sites require peer coordination before execution.</div><div class="gw-mechanism">GBS_SITE_ACTIVE → gate zero</div></div>
+        </div>
+      </div>
+
+      <!-- GATE ZERO — PEER COORDINATION -->
+      <div class="reg-section">
+        <div class="gz-box">
+          <div class="gz-hdr">
+            <div class="gz-title">⚙ Gate Zero — Peer Coordination Protocol (IT PMO ⟷ GBS)</div>
+            <div class="gz-badge">BOTH REPORT TO CEO · 4–6 YEAR HORIZON · PEER RELATIONSHIP</div>
+          </div>
+          <div class="gz-grid">
+            <div class="gz-item">
+              <div class="gz-q">What Gate Zero gives GBS</div>
+              <div class="gz-a">Sequencing that respects GBS prioritisation: customers first, then colleagues, then shareholders. IT delivery is sequenced around active GBS sites so programme results stay clean and fully attributed to Kalet's team.</div>
+            </div>
+            <div class="gz-item">
+              <div class="gz-q">What Gate Zero gives IT</div>
+              <div class="gz-a">GBS programme context — including the 4–6 year benchmark-driven horizon — before committing IT delivery timelines. Prevents IT from landing on sites mid-transformation and absorbing blame for disruption it didn't cause.</div>
+            </div>
+            <div class="gz-item">
+              <div class="gz-q">What Gate Zero gives the CEO</div>
+              <div class="gz-a">One sequenced portfolio view across both transformation engines across a multi-year window. Joe Vorih sees two peers coordinating — not two programmes competing across the same sites over a 4–6 year horizon.</div>
+            </div>
+            <div class="gz-item">
+              <div class="gz-q">How the conversation opens</div>
+              <div class="gz-a">"I've been following the 3P work at Monodraught — structured creativity applied to a new site before you commit the layout. Gate Zero is the same idea: we design the sequence together before IT lands anything. Your results stay yours. Your prioritisation order stays intact."</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONSTELLATION MAP -->
+    <div id="constmap">
+      <div id="constmap-controls">
+        <span>Press <span class="kbd-hint">[C]</span> to collapse / expand all sections</span>
+        <button class="collapse-all-btn" onclick="toggleAllSections()">Collapse All</button>
+      </div>
+
+      <!-- SVG DIAGRAM -->
+      <div class="map-section">
+        <div class="map-section-hdr" onclick="toggleSection(this)">
+          <span class="map-section-title">Constellation Architecture Diagram</span>
+          <span class="map-chevron open">▾</span>
+        </div>
+        <div class="map-body expanded">
+          <div class="const-diagram">
+            <svg class="const-svg" viewBox="0 0 820 360" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="gAPCP" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#6366f1" stop-opacity="0.28"/><stop offset="100%" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
+                <radialGradient id="gGBS" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+                <filter id="glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              </defs>
+              <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.025)" stroke-width="0.5"/></pattern>
+              <rect width="820" height="360" fill="url(#grid)"/>
+
+              <!-- CONNECTIONS -->
+              <line x1="400" y1="182" x2="170" y2="95" stroke="rgba(99,102,241,0.22)" stroke-width="1" stroke-dasharray="4,4"/>
+              <line x1="400" y1="182" x2="400" y2="55" stroke="rgba(99,102,241,0.22)" stroke-width="1" stroke-dasharray="4,4"/>
+              <line x1="400" y1="182" x2="630" y2="95" stroke="rgba(99,102,241,0.22)" stroke-width="1" stroke-dasharray="4,4"/>
+              <!-- APCP ↔ GBS peer line (thicker, dashed amber) -->
+              <line x1="400" y1="182" x2="195" y2="278" stroke="rgba(245,158,11,0.35)" stroke-width="2" stroke-dasharray="7,3"/>
+              <!-- APCP → EXEC -->
+              <line x1="400" y1="182" x2="610" y2="298" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="4,4"/>
+              <!-- CEO convergence lines (both GBS and PMO report to CEO) -->
+              <line x1="195" y1="278" x2="610" y2="298" stroke="rgba(255,255,255,0.06)" stroke-width="0.75" stroke-dasharray="3,6"/>
+              <!-- BU to GBS -->
+              <line x1="170" y1="95" x2="195" y2="278" stroke="rgba(245,158,11,0.1)" stroke-width="0.5" stroke-dasharray="3,5"/>
+              <line x1="400" y1="55" x2="195" y2="278" stroke="rgba(245,158,11,0.1)" stroke-width="0.5" stroke-dasharray="3,5"/>
+              <line x1="630" y1="95" x2="195" y2="278" stroke="rgba(245,158,11,0.1)" stroke-width="0.5" stroke-dasharray="3,5"/>
+
+              <!-- APCP CENTRE -->
+              <circle cx="400" cy="182" r="40" fill="url(#gAPCP)"/>
+              <circle cx="400" cy="182" r="26" fill="#0a0f1c" stroke="#6366f1" stroke-width="1.5" filter="url(#glow)"/>
+              <text x="400" y="178" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#818cf8" font-weight="600">APCP</text>
+              <text x="400" y="191" text-anchor="middle" font-family="DM Sans" font-size="7" fill="#475569">Aquifer</text>
+
+              <!-- CMS -->
+              <circle cx="170" cy="95" r="30" fill="rgba(20,184,166,0.07)" stroke="rgba(20,184,166,0.3)" stroke-width="1"/>
+              <text x="170" y="91" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#5eead4" font-weight="600">CMS</text>
+              <text x="170" y="104" text-anchor="middle" font-family="DM Sans" font-size="7" fill="#475569">Nuaire · Monodraught</text>
+              <circle cx="150" cy="78" r="4" fill="rgba(239,68,68,0.7)" stroke="rgba(239,68,68,0.4)"/>
+              <circle cx="190" cy="78" r="4" fill="rgba(34,197,94,0.7)" stroke="rgba(34,197,94,0.4)"/>
+
+              <!-- WMS -->
+              <circle cx="400" cy="50" r="30" fill="rgba(59,130,246,0.07)" stroke="rgba(59,130,246,0.3)" stroke-width="1"/>
+              <text x="400" y="46" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#93c5fd" font-weight="600">WMS</text>
+              <text x="400" y="59" text-anchor="middle" font-family="DM Sans" font-size="7" fill="#475569">Polypipe · Sky Garden</text>
+              <circle cx="380" cy="33" r="4" fill="rgba(245,158,11,0.7)" stroke="rgba(245,158,11,0.4)"/>
+              <circle cx="400" cy="27" r="4" fill="rgba(245,158,11,0.7)" stroke="rgba(245,158,11,0.4)"/>
+              <circle cx="420" cy="33" r="4" fill="rgba(245,158,11,0.7)" stroke="rgba(245,158,11,0.4)"/>
+
+              <!-- SBS -->
+              <circle cx="630" cy="95" r="30" fill="rgba(168,85,247,0.07)" stroke="rgba(168,85,247,0.3)" stroke-width="1"/>
+              <text x="630" y="91" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#d8b4fe" font-weight="600">SBS</text>
+              <text x="630" y="104" text-anchor="middle" font-family="DM Sans" font-size="7" fill="#475569">Davidson · Barratt</text>
+              <circle cx="612" cy="78" r="4" fill="rgba(239,68,68,0.7)" stroke="rgba(239,68,68,0.4)"/>
+              <circle cx="630" cy="72" r="4" fill="rgba(34,197,94,0.7)" stroke="rgba(34,197,94,0.4)"/>
+              <circle cx="648" cy="78" r="4" fill="rgba(34,197,94,0.7)" stroke="rgba(34,197,94,0.4)"/>
+
+              <!-- GBS -->
+              <circle cx="195" cy="288" r="36" fill="url(#gGBS)"/>
+              <circle cx="195" cy="288" r="24" fill="#0a0f1c" stroke="#f59e0b" stroke-width="1.5" filter="url(#glow)"/>
+              <text x="195" y="284" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#fcd34d" font-weight="600">GBS</text>
+              <text x="195" y="296" text-anchor="middle" font-family="DM Sans" font-size="7" fill="#78716c">Kalet</text>
+              <!-- Hiring badge on GBS -->
+              <rect x="168" y="308" width="54" height="11" rx="3" fill="rgba(245,158,11,0.15)" stroke="rgba(245,158,11,0.3)" stroke-width="0.5"/>
+              <text x="195" y="317" text-anchor="middle" font-family="DM Sans" font-size="6" fill="#f59e0b">H · Hiring</text>
+
+              <!-- EXEC -->
+              <circle cx="615" cy="308" r="24" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+              <text x="615" y="304" text-anchor="middle" font-family="DM Sans" font-size="9" fill="#94a3b8" font-weight="600">EXEC</text>
+              <text x="615" y="316" text-anchor="middle" font-family="DM Sans" font-size="7" fill="#475569">Vorih · Pullen</text>
+
+              <!-- PEER LABEL on the GBS-APCP line -->
+              <rect x="275" y="218" width="75" height="14" rx="3" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.2)" stroke-width="0.5"/>
+              <text x="313" y="228" text-anchor="middle" font-family="DM Sans" font-size="7" fill="#d97706">Peer coordination</text>
+
+              <!-- SITE COLLISIONS -->
+              <circle cx="305" cy="188" r="7" fill="rgba(239,68,68,0.12)" stroke="rgba(239,68,68,0.4)" stroke-width="1"/>
+              <text x="305" y="192" text-anchor="middle" font-size="7" fill="#ef4444">⚡</text>
+              <text x="305" y="204" text-anchor="middle" font-family="DM Sans" font-size="7" fill="#475569">Stonehouse</text>
+
+              <circle cx="488" cy="148" r="5" fill="rgba(34,197,94,0.12)" stroke="rgba(34,197,94,0.28)" stroke-width="1"/>
+              <text x="488" y="162" text-anchor="middle" font-family="DM Sans" font-size="7" fill="#475569">Aylesford</text>
+
+              <circle cx="355" cy="285" r="5" fill="rgba(107,114,128,0.12)" stroke="rgba(107,114,128,0.28)" stroke-width="1"/>
+              <text x="355" y="299" text-anchor="middle" font-family="DM Sans" font-size="7" fill="#475569">Birmingham</text>
+
+              <!-- Manchester — GBS visit complete -->
+              <circle cx="150" cy="185" r="5" fill="rgba(245,158,11,0.12)" stroke="rgba(245,158,11,0.3)" stroke-width="1"/>
+              <text x="150" y="199" text-anchor="middle" font-family="DM Sans" font-size="7" fill="#f59e0b">Manchester</text>
+
+            </svg>
+            </svg>
+          </div>
+          <!-- LEGEND as HTML — outside SVG to avoid node overlap -->
+          <div style="display:flex;flex-wrap:wrap;gap:14px;padding:10px 14px;background:rgba(0,0,0,0.2);border-top:1px solid rgba(255,255,255,0.05);font-size:8px;color:#94a3b8;align-items:center;">
+            <span style="font-size:7px;color:#475569;letter-spacing:0.1em;text-transform:uppercase;margin-right:4px">KEY</span>
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:rgba(99,102,241,0.6);border:1px solid #6366f1;display:inline-block"></span>APCP — governance layer</span>
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:rgba(245,158,11,0.6);border:1px solid #f59e0b;display:inline-block"></span>GBS — Lean engine (peer)</span>
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:rgba(239,68,68,0.6);border:1px solid #ef4444;display:inline-block"></span>Red project</span>
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:rgba(34,197,94,0.6);border:1px solid #22c55e;display:inline-block"></span>Green / sequenced</span>
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:22px;height:2px;background:rgba(245,158,11,0.5);border-top:2px dashed rgba(245,158,11,0.5);display:inline-block"></span>Peer coordination</span>
+            <span>⚡ active collision</span>
+            <span style="display:flex;align-items:center;gap:5px"><span style="font-size:7px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);color:#f59e0b;border-radius:3px;padding:1px 5px">H</span>GBS hiring active</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TWO DOMAINS -->
+      <div class="map-section">
+        <div class="map-section-hdr" onclick="toggleSection(this)">
+          <span class="map-section-title">The Principle Transfers — Prior Application</span>
+          <span class="map-chevron open">▾</span>
+        </div>
+        <div class="map-body expanded">
+          <div style="font-size:10px;color:#475569;line-height:1.7;margin-bottom:12px;max-width:680px">
+            The Constellation Principle was first applied in a different domain — transactional intelligence for a large UK automotive retail group. The architecture is the same. The nodes are different. This is what makes it a transferable governance philosophy rather than a one-off tool.
+          </div>
+          <div class="two-domains">
+            <div class="domain-card transactional">
+              <div class="domain-title t">Prior Work — Transactional Intelligence</div>
+              <div class="domain-sub">Large UK automotive retail group · multi-brand · multi-site · confidential</div>
+              <div class="domain-rows">
+                <div class="domain-row"><span class="domain-k">Problem</span><span class="domain-v">Knowledge siloed by brand, site, and function — no shared intelligence layer</span></div>
+                <div class="domain-row"><span class="domain-k">Nodes</span><span class="domain-v">Domain-specific knowledge nodes per brand cluster and function</span></div>
+                <div class="domain-row"><span class="domain-k">Connector</span><span class="domain-v">Central DMS — common operational backbone across all nodes</span></div>
+                <div class="domain-row"><span class="domain-k">Intelligence</span><span class="domain-v">AI reasoning layer answering operational questions at point of use</span></div>
+                <div class="domain-row"><span class="domain-k">Governance</span><span class="domain-v">Role-based access · brand boundary · cluster isolation</span></div>
+                <div class="domain-row"><span class="domain-k">Serves</span><span class="domain-v">Sales · service · parts · finance · group leadership</span></div>
+              </div>
+            </div>
+            <div class="domain-card operational">
+              <div class="domain-title o">APCP — Operational Governance</div>
+              <div class="domain-sub">Genuit Group plc · same principle · different domain</div>
+              <div class="domain-rows">
+                <div class="domain-row"><span class="domain-k">Problem</span><span class="domain-v">Two transformation engines operating across same sites with no shared visibility</span></div>
+                <div class="domain-row"><span class="domain-k">Nodes</span><span class="domain-v">Transformation engines — GBS, IT BUs, platforms, sites</span></div>
+                <div class="domain-row"><span class="domain-k">Connector</span><span class="domain-v">Aquifer — portfolio visibility and collision detection layer</span></div>
+                <div class="domain-row"><span class="domain-k">Intelligence</span><span class="domain-v">Collision detection · escalation · sequencing · dependency mapping</span></div>
+                <div class="domain-row"><span class="domain-k">Governance</span><span class="domain-v">Reporting standards · Gate Zero · exception protocol · gravity wells</span></div>
+                <div class="domain-row"><span class="domain-k">Serves</span><span class="domain-v">Group PMO · IT · GBS · Joe Vorih · Tim Pullen</span></div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:11px;padding:10px 13px;background:rgba(6,182,212,0.04);border:1px solid rgba(6,182,212,0.14);border-radius:7px;font-size:9px;color:#475569;line-height:1.6">
+            <span style="color:#22d3ee;font-weight:600">What transfers: </span>Preserve node autonomy. Govern the relationship between nodes. Surface collisions before they become failures. Hold the whole without commanding the parts. The connector changes. The principle does not.
+          </div>
+        </div>
+      </div>
+
+      <!-- CONSTELLATION PRINCIPLE -->
+      <div class="map-section">
+        <div class="map-section-hdr" onclick="toggleSection(this)">
+          <span class="map-section-title">The Constellation Principle</span>
+          <span class="map-chevron open">▾</span>
+        </div>
+        <div class="map-body expanded">
+          <div class="principle-box">
+            <div class="principle-title">◈ Three Sentences</div>
+            <div class="principle-sentences">
+              <div class="ps"><div class="ps-num">01</div><div class="ps-txt">Each node does its own thing — autonomous, accountable, ungoverned at the detail level.</div></div>
+              <div class="ps"><div class="ps-num">02</div><div class="ps-txt">APCP sees all nodes simultaneously — the visibility layer above the constellation.</div></div>
+              <div class="ps"><div class="ps-num">03</div><div class="ps-txt">When nodes collide, APCP makes it visible and governs the resolution — without commanding the nodes themselves.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KALET QUOTE -->
+      <div class="map-section">
+        <div class="map-section-hdr" onclick="toggleSection(this)">
+          <span class="map-section-title">Peer Stakeholder Intelligence — Peter Kalet</span>
+          <span class="map-chevron open">▾</span>
+        </div>
+        <div class="map-body expanded">
+          <div class="kalet-quote">
+            <div class="kq-text">"I consider the 3P tool as <strong>structured creativity</strong>, another fun playground 🤓 — on standard work flow cells, big respect!!"</div>
+            <div class="kq-attr">— Peter Kalet, LinkedIn · April 2026 · Following 3P kaizen event at Monodraught, Manchester</div>
+            <div class="kq-implication">
+              <strong>What this tells you before you walk in:</strong> Kalet is hands-on — he personally facilitated the Monodraught integration event rather than delegating. His language is "structured creativity" and "fun playground", not bureaucracy or constraint. He gives credit generously and publicly. He moved fast on a September 2025 acquisition — GBS is already active at the new CMS site.
+              <br><br>
+              <strong>Gate Zero in his language:</strong> "Before we land anything on a site you're already working, we design the sequence together — same idea as 3P. Blank canvas. No interference. Your results stay yours."
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end constmap -->
+
+  </div><!-- end main -->
+</div><!-- end panels -->
+</div><!-- end app -->
+
+<script>
+const BUC = { CMS:"#14b8a6", WMS:"#3b82f6", SBS:"#a855f7", GBS:"#f59e0b" };
+const RC  = { Red:"#ef4444", Amber:"#f59e0b", Green:"#22c55e" };
+
+const PORTFOLIO = [
+  { id:"P001", name:"ERP Consolidation", bu:"SBS", type:"IT Infrastructure", sponsor:"CFO", budget:1800000, spent:1620000, rag:"Red", phase:"Execution", milestone:"Data Migration", milestoneStatus:"Overdue", risks:["SAP vendor resource dependency","Legacy data quality unresolved"], daysInRag:34, gbsDep:true, gateZero:true, collReason:"CFO sponsors both P001 and P008 simultaneously — escalation bandwidth critically constrained. ERP is also a GBS dependency." },
+  { id:"P002", name:"Digital Customer Portal", bu:"WMS", type:"Digital Transformation", sponsor:"CCO", budget:950000, spent:410000, rag:"Amber", phase:"Design", milestone:"UX Sign-off", milestoneStatus:"At Risk", risks:["Scope alignment not confirmed","UX resource shared with P005"], daysInRag:18, gbsDep:false, gateZero:false, collReason:"UX Designer shared with P005 — milestone in 3 weeks cannot be achieved if resource is split." },
+  { id:"P003", name:"Network Infrastructure Refresh", bu:"CMS", type:"IT Infrastructure", sponsor:"CTO", budget:620000, spent:180000, rag:"Green", phase:"Planning", milestone:"Vendor Selection", milestoneStatus:"On Track", risks:["Hardware procurement lead times"], daysInRag:45, gbsDep:false, gateZero:false, collReason:"CTO sponsors both P003 (Planning) and P006 (Red, Closure) simultaneously — bandwidth constrained." },
+  { id:"P004", name:"Data Warehouse Migration", bu:"WMS", type:"Digital Transformation", sponsor:"CDO", budget:1200000, spent:890000, rag:"Amber", phase:"Execution", milestone:"UAT Completion", milestoneStatus:"At Risk", risks:["Testing backlog growing","Key analyst on sick leave"], daysInRag:22, gbsDep:true, gateZero:false, collReason:null },
+  { id:"P005", name:"Workforce Analytics Platform", bu:"SBS", type:"Digital Transformation", sponsor:"CHRO", budget:480000, spent:95000, rag:"Green", phase:"Initiation", milestone:"Business Case Approval", milestoneStatus:"On Track", risks:["GDPR data scope under legal review"], daysInRag:12, gbsDep:false, gateZero:false, collReason:"UX Designer shared with P002 — P002 has an at-risk milestone in 3 weeks." },
+  { id:"P006", name:"Cybersecurity Uplift", bu:"CMS", type:"IT Infrastructure", sponsor:"CTO", budget:750000, spent:720000, rag:"Red", phase:"Closure", milestone:"Pen Test Sign-off", milestoneStatus:"Overdue", risks:["Pen test findings not remediated","CISO sign-off withheld"], daysInRag:41, gbsDep:false, gateZero:false, collReason:"CTO sponsors both P006 (Red, Closure, 41 days overdue) and P003 (Planning) — closure-phase Red demands disproportionate sponsor attention." },
+  { id:"P007", name:"Supplier Onboarding Automation", bu:"SBS", type:"Digital Transformation", sponsor:"CPO", budget:320000, spent:88000, rag:"Green", phase:"Planning", milestone:"Process Mapping", milestoneStatus:"On Track", risks:["Supplier engagement timeline uncertain"], daysInRag:8, gbsDep:true, gateZero:true, collReason:null },
+  { id:"P008", name:"BI Reporting Consolidation", bu:"WMS", type:"IT Infrastructure", sponsor:"CFO", budget:390000, spent:310000, rag:"Amber", phase:"Execution", milestone:"Dashboard Deployment", milestoneStatus:"At Risk", risks:["Power BI licence governance unresolved","Source data inconsistency"], daysInRag:15, gbsDep:false, gateZero:false, collReason:"CFO sponsors both P008 (Amber, at risk) and P001 (Red, GBS dependency) simultaneously." },
+];
+
+const TOOL_SETS = {
+  risk:[["get_portfolio_health",null],["get_at_risk_projects","threshold:'both'"]],
+  intervene:[["get_at_risk_projects","threshold:'Red'"],["recommend_intervention","projects:[P001,P006]"]],
+  spend:[["explain_spend_alignment","projectId:'all'"],["get_at_risk_projects","threshold:'both'"]],
+  collision:[["get_portfolio_health",null],["get_at_risk_projects","threshold:'both'"],["detect_resource_collisions","scope:'full_portfolio'"]],
+  gbs:[["get_gbs_dependencies","programme:'GBS'"],["get_at_risk_projects","threshold:'both'"],["detect_resource_collisions","scope:'gbs_sites'"]],
+};
+
+const FALLBACKS = {
+  risk:"Two projects are in Red status and require immediate attention. ERP Consolidation has burned 90% of its budget with a data migration milestone 34 days overdue — critically, this is a direct GBS programme dependency, meaning delay here creates downstream risk for Peter Kalet's Lean transformation. Cybersecurity Uplift is stalled at Closure with CISO sign-off withheld for 41 days. Three Amber projects are accelerating toward Red, with the Data Warehouse UAT backlog growing and a key analyst currently absent.",
+  intervene:"Prioritise Cybersecurity Uplift. At 96% budget burn in Closure with 41 days in Red, it is the closest to unrecoverable — and the risk is regulatory. The immediate action is an emergency session between the CTO, CISO, and pen test vendor within 48 hours. ERP Consolidation is second priority: the CFO sponsor must be briefed directly given the overrun trajectory, the overdue milestone, and the downstream impact on the GBS programme — this is not just an IT project failure, it is a shared transformation risk that both the IT PMO and GBS node need to own together.",
+  spend:"Cybersecurity Uplift at 96% burn in Closure is the most critical misalignment — budget effectively exhausted but delivery incomplete. ERP Consolidation at 90% spend in Execution is tracking toward overrun with no clear path to completion; as a GBS programme dependency, this cost overrun creates attribution risk for the Lean transformation that the IT PMO and GBS must manage as peers. BI Reporting at 79% burn with an at-risk milestone is a classic rework signal.",
+  collision:"The most dangerous hidden risk is the UX Designer shared between the Digital Customer Portal and Workforce Analytics Platform — P002 has an at-risk milestone in three weeks and the resource split makes that date unachievable without a prioritisation decision. The CFO sponsoring both ERP Consolidation and BI Reporting simultaneously is a critical governance pressure point compounded by ERP's GBS programme dependency — two competing demands on one executive, with downstream implications for both the IT portfolio and the Lean transformation. The CTO faces the same bandwidth constraint across Cybersecurity Uplift closure and Network Refresh planning. These are portfolio-level collisions invisible to any individual project manager — the APCP constellation layer exists precisely to surface them, and the peer coordination between IT PMO and GBS is what resolves the ones with programme implications.",
+  gbs:"Three active IT projects are direct dependencies of the Genuit Business System programme, for which Peter Kalet is personally accountable to Joe Vorih: ERP Consolidation, Data Warehouse Migration, and Supplier Onboarding Automation. ERP Consolidation is the most critical — currently Red with 90% budget burn and a data migration milestone 34 days overdue. Kalet's programme operates on a 4–6 year benchmark-driven horizon with a clear prioritisation order: customers first, colleagues second, shareholders third. If ERP continues to slip, the GBS transformation cannot execute its ERP landscape simplification workstream, and the programme absorbs reputational damage for a failure that originated in IT delivery. Forward-looking: Q2 shows IT projects P004 Data Warehouse and P008 BI Reporting landing on Doncaster and Aylesford while GBS is active on both sites — a predictable collision that Gate Zero can sequence before commitments are made. Q3 has P005 Workforce Analytics and P007 Supplier Onboarding scheduled alongside GBS activity in Birmingham, a site still marked unknown in the registry and not yet Gate Zero assessed. These are not surprises — they are visible now, and peer coordination between IT PMO and GBS can prevent them becoming programme failures.",
+};
+
+const FNCONFIGS = {
+  risk:{title:"Constellation Principle · ",body:"Claude is the reasoning layer. Each MCP tool is an autonomous data node. No portfolio data stored in the model.",tc:"#6366f1",bg:"rgba(99,102,241,0.05)",bc:"rgba(99,102,241,0.12)"},
+  intervene:{title:"Constellation Principle · ",body:"Claude is the reasoning layer. Each MCP tool is an autonomous data node. No portfolio data stored in the model.",tc:"#6366f1",bg:"rgba(99,102,241,0.05)",bc:"rgba(99,102,241,0.12)"},
+  spend:{title:"Constellation Principle · ",body:"Claude is the reasoning layer. Each MCP tool is an autonomous data node. No portfolio data stored in the model.",tc:"#6366f1",bg:"rgba(99,102,241,0.05)",bc:"rgba(99,102,241,0.12)"},
+  collision:{title:"Portfolio Collision Detection · ",body:"This is the view no individual project manager can see — only the PMO constellation layer has it. Peer coordination between IT PMO and GBS resolves collisions with programme implications.",tc:"#ef4444",bg:"rgba(239,68,68,0.05)",bc:"rgba(239,68,68,0.16)"},
+  gbs:{title:"Gate Zero — Peer Coordination Protocol · ",body:"IT projects touching GBS active sites require peer coordination before execution commences. Protects GBS delivery attribution. Framed as structured creativity — same principle as 3P — not constraint.",tc:"#f59e0b",bg:"rgba(245,158,11,0.05)",bc:"rgba(245,158,11,0.16)"},
+};
+
+let isLoading = false;
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+const COLLISIONS = [
+  { projects:["P002","P005"], reason:"UX resource shared" },
+  { projects:["P001","P008"], reason:"CFO sponsors both" },
+  { projects:["P003","P006"], reason:"CTO bandwidth split" },
+];
+
+const QUARTERLY_ROADMAP = {
+  "Q1 2026": {
+    CMS:{ projects:["P003"], gbsSites:["Stonehouse"] },
+    WMS:{ projects:["P002"], gbsSites:["Doncaster"] },
+    SBS:{ projects:[], gbsSites:[] }
+  },
+  "Q2 2026": {
+    CMS:{ projects:["P006"], gbsSites:["Stonehouse","Manchester"] },
+    WMS:{ projects:["P004","P008"], gbsSites:["Doncaster","Aylesford"] },
+    SBS:{ projects:["P001"], gbsSites:[] }
+  },
+  "Q3 2026": {
+    CMS:{ projects:[], gbsSites:["Manchester"] },
+    WMS:{ projects:["P002"], gbsSites:["Doncaster"] },
+    SBS:{ projects:["P005","P007"], gbsSites:["Birmingham"] }
+  },
+  "Q4 2026": {
+    CMS:{ projects:[], gbsSites:[] },
+    WMS:{ projects:[], gbsSites:["Aylesford"] },
+    SBS:{ projects:["P001"], gbsSites:["Birmingham"] }
+  }
+};
+
+function detectFutureCollisions(buFilter){
+  const results=[];
+  for(const [quarter,data] of Object.entries(QUARTERLY_ROADMAP)){
+    for(const [bu,activity] of Object.entries(data)){
+      if(buFilter&&buFilter!=="ALL"&&buFilter!=="GBS"&&bu!==buFilter) continue;
+      if(buFilter==="GBS"&&!activity.projects.some(pid=>PORTFOLIO.find(p=>p.id===pid)?.gbsDep)) continue;
+      if(activity.projects.length>0&&activity.gbsSites.length>0){
+        results.push({ quarter, bu, sites:activity.gbsSites, itProjects:activity.projects, risk:"IT delivery and GBS activity on same sites in same quarter — Gate Zero required" });
+      }
+    }
+  }
+  return results;
+}
+
+function renderQuarterlyForecast(buFilter){
+  const container=document.getElementById("quarterlyContent");
+  const countEl=document.getElementById("quarterly-count");
+  if(!container) return;
+  const collisions=detectFutureCollisions(buFilter||"ALL");
+  countEl.textContent=collisions.length;
+  if(collisions.length===0){
+    container.innerHTML='<div style="color:#22c55e;font-size:8px;padding:4px 0">✓ No forward collisions detected</div>';
+    return;
+  }
+  container.innerHTML=collisions.map(c=>`
+    <div style="margin-bottom:6px;padding:6px 8px;background:rgba(245,158,11,0.07);border-left:2px solid #f59e0b;border-radius:3px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
+        <span style="color:#fcd34d;font-weight:600;font-size:9px">${c.quarter}</span>
+        <span style="color:#475569;font-size:8px">${c.bu}</span>
+      </div>
+      <div style="color:#94a3b8;font-size:7px">IT: ${c.itProjects.join(", ")}</div>
+      <div style="color:#94a3b8;font-size:7px">GBS sites: ${c.sites.join(", ")}</div>
+      <div style="color:#fca5a5;font-size:7px;margin-top:2px">⚠ ${c.risk}</div>
+    </div>`).join("");
+}
+
+let quarterlyExpanded=true;
+function toggleQuarterly(){
+  quarterlyExpanded=!quarterlyExpanded;
+  document.getElementById("quarterly-body").style.maxHeight=quarterlyExpanded?"300px":"0";
+  document.getElementById("quarterly-chevron").style.transform=quarterlyExpanded?"":"rotate(-90deg)";
+}
+const collisionIds = new Set(COLLISIONS.flatMap(c=>c.projects));
+
+/* ── RENDER PROJECTS ── */
+const projlist = document.getElementById("projlist");
+PORTFOLIO.forEach(p=>{
+  const burn = Math.round(p.spent/p.budget*100);
+  const hasColl = collisionIds.has(p.id);
+  const el = document.createElement("div");
+  el.className = "pi"+(hasColl?" cflag":p.gbsDep?" gflag":"");
+  el.dataset.id=p.id; el.dataset.bu=p.bu; el.dataset.gbs=p.gbsDep?"true":"false";
+  el.innerHTML=`
+    ${hasColl&&p.collReason?`<div class="coll-tip">${p.collReason}</div>`:""}
+    <div class="pirow">
+      <div class="piname"><span class="bupip" style="background:${BUC[p.bu]}"></span>${p.name}</div>
+      <div style="display:flex;align-items:center;gap:4px">
+        ${hasColl?'<span style="font-size:8px;color:#ef4444">⚡</span>':""}
+        ${p.gbsDep?'<span style="font-size:8px;color:#f59e0b">⚙</span>':""}
+        <div style="width:6px;height:6px;border-radius:50%;background:${RC[p.rag]};box-shadow:0 0 4px ${RC[p.rag]}80"></div>
+      </div>
+    </div>
+    <div class="pimeta"><div class="pitype">${p.bu} · ${p.type}</div><div class="piburn">${burn}% burn</div></div>
+    <div class="pidet" style="display:none">
+      ${[["Phase",p.phase],["Milestone",p.milestone],["Status",p.milestoneStatus],["Sponsor",p.sponsor],["Days in RAG",p.daysInRag]].map(([k,v])=>`<div class="dr"><span class="dk">${k}</span><span class="dv ${v==="Overdue"?"ov":v==="At Risk"?"ar":""}">${v}</span></div>`).join("")}
+      ${p.risks.map(r=>`<div class="riskitem">${r}</div>`).join("")}
+      <div style="margin-top:4px">
+        ${hasColl?'<span class="tag tc">⚡ Collision</span>':""}
+        ${p.gbsDep?'<span class="tag tg">⚙ GBS dep</span>':""}
+        ${p.gateZero?'<span class="tag tz">Gate Zero</span>':""}
+      </div>
+    </div>`;
+  el.addEventListener("click",()=>{
+    const det=el.querySelector(".pidet"), was=el.classList.contains("active");
+    document.querySelectorAll(".pi").forEach(x=>{x.classList.remove("active");x.querySelector(".pidet").style.display="none";});
+    if(!was){el.classList.add("active");det.style.display="block";}
+  });
+  projlist.appendChild(el);
+});
+
+/* ── BU FILTER ── */
+function applyFilter(bu){
+  document.querySelectorAll(".pi").forEach(el=>{
+    if(bu==="ALL") el.classList.remove("hidden");
+    else if(bu==="GBS") el.classList.toggle("hidden",el.dataset.gbs!=="true");
+    else el.classList.toggle("hidden",el.dataset.bu!==bu);
+  });
+  const vis=[...document.querySelectorAll(".pi:not(.hidden)")].map(el=>PORTFOLIO.find(p=>p.id===el.dataset.id));
+  document.getElementById("cntR").textContent=vis.filter(p=>p.rag==="Red").length;
+  document.getElementById("cntA").textContent=vis.filter(p=>p.rag==="Amber").length;
+  document.getElementById("cntG").textContent=vis.filter(p=>p.rag==="Green").length;
+  // collision count
+  const visIds=new Set(vis.map(p=>p.id));
+  let collInstanceCount=0;
+  COLLISIONS.forEach(coll=>{ if(coll.projects.some(pid=>visIds.has(pid))) collInstanceCount++; });
+  document.getElementById("coll-count").textContent=collInstanceCount;
+  renderQuarterlyForecast(bu);
+}
+document.querySelectorAll(".bubtn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".bubtn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    applyFilter(btn.dataset.bu);
+  });
+});
+applyFilter("ALL"); // initial
+
+/* ── COLLAPSIBLE COLLISION PANEL ── */
+let collExpanded = !(localStorage.getItem("collCollapsed")==="true");
+function toggleColl(){
+  collExpanded=!collExpanded;
+  localStorage.setItem("collCollapsed",!collExpanded);
+  document.getElementById("collbody").className="map-body "+(collExpanded?"expanded":"collapsed");
+  document.getElementById("coll-chevron").classList.toggle("open", collExpanded);
+}
+// init state
+if(!collExpanded){ document.getElementById("collbody").className="map-body collapsed"; document.getElementById("coll-chevron").classList.remove("open"); }
+
+/* ── TAB SWITCHING ── */
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    const t=tab.dataset.tab;
+    document.getElementById("portfoliopanel").style.display=t==="portfolio"?"flex":"none";
+    document.getElementById("noderegistry").classList.toggle("visible",t==="registry");
+    document.getElementById("constmap").classList.toggle("visible",t==="map");
+    document.getElementById("sidebar").style.display=t==="portfolio"?"flex":"none";
+    document.getElementById("bubar").style.display=t==="portfolio"?"flex":"none";
+  });
+});
+
+/* ── COLLAPSIBLE MAP SECTIONS ── */
+function toggleSection(hdr){
+  const body=hdr.nextElementSibling;
+  const chev=hdr.querySelector(".map-chevron");
+  const isExp=body.classList.contains("expanded");
+  body.className="map-body "+(isExp?"collapsed":"expanded");
+  chev.className="map-chevron"+(isExp?"":" open");
+}
+let allCollapsed=false;
+function toggleAllSections(){
+  allCollapsed=!allCollapsed;
+  document.querySelectorAll(".map-body").forEach(b=>b.className="map-body "+(allCollapsed?"collapsed":"expanded"));
+  document.querySelectorAll(".map-chevron").forEach(c=>c.className="map-chevron"+(allCollapsed?"":" open"));
+  document.querySelector(".collapse-all-btn").textContent=allCollapsed?"Expand All":"Collapse All";
+}
+document.addEventListener("keydown",e=>{ if(e.key==="c"&&document.getElementById("constmap").classList.contains("visible")) toggleAllSections(); });
+
+/* ── QUERY RUNNER (demo mode — no API) ── */
+document.querySelectorAll(".qb").forEach(btn=>{
+  btn.addEventListener("click",()=>{ if(!isLoading) runQuery(btn.dataset.query); });
+});
+
+async function runQuery(qid){
+  isLoading=true;
+  document.querySelectorAll(".qb").forEach(b=>{b.disabled=true;b.classList.remove("active");});
+  document.querySelector(`[data-query="${qid}"]`).classList.add("active");
+  document.getElementById("emptystate").style.display="none";
+  document.getElementById("respcontent").style.display="block";
+  document.getElementById("tcitems").innerHTML="";
+  document.getElementById("clauderesp").style.display="none";
+  document.getElementById("footnote").style.display="none";
+  document.getElementById("loadind").style.display="none";
+
+  for(const [tool,input] of TOOL_SETS[qid]){
+    await wait(600);
+    const isRed=tool==="detect_resource_collisions";
+    const isGbs=tool==="get_gbs_dependencies";
+    const tc=document.createElement("div");
+    tc.className="tci";
+    tc.style.background=isRed?"rgba(239,68,68,0.07)":isGbs?"rgba(245,158,11,0.07)":"rgba(99,102,241,0.07)";
+    tc.style.border=isRed?"1px solid rgba(239,68,68,0.2)":isGbs?"1px solid rgba(245,158,11,0.2)":"1px solid rgba(99,102,241,0.18)";
+    const dc=isRed?"#ef4444":isGbs?"#f59e0b":"#818cf8";
+    const lc=isRed?"#ef4444":isGbs?"#f59e0b":"#6366f1";
+    const nc=isRed?"#fca5a5":isGbs?"#fcd34d":"#c7d2fe";
+    tc.innerHTML=`<div class="tcp" style="background:${dc}"></div><span class="tcl" style="color:${lc}">tool_call</span><span class="tcn" style="color:${nc}">${tool}</span>${input?`<span class="tcinp">(${input})</span>`:""}`;
+    document.getElementById("tcitems").appendChild(tc);
+  }
+
+  await wait(500);
+  document.getElementById("loadind").style.display="flex";
+  document.getElementById("loadtxt").textContent=
+    qid==="collision"?"mapping cross-portfolio dependencies...":
+    qid==="gbs"?"mapping GBS programme dependencies...":
+    "reasoning over portfolio data...";
+  await wait(900);
+
+  document.getElementById("loadind").style.display="none";
+  document.getElementById("clauderesp").style.display="block";
+  document.getElementById("footnote").style.display="block";
+
+  const labels={
+    risk:["CLAUDE · APCP REASONING ENGINE","#6366f1"],
+    intervene:["CLAUDE · APCP REASONING ENGINE","#6366f1"],
+    spend:["CLAUDE · APCP REASONING ENGINE","#6366f1"],
+    collision:["CLAUDE · COLLISION DETECTION ENGINE","#ef4444"],
+    gbs:["CLAUDE · GBS DEPENDENCY ENGINE","#f59e0b"],
+  };
+  document.getElementById("claudelbl").textContent=labels[qid][0];
+  document.getElementById("claudelbl").style.color=labels[qid][1];
+
+  const fn=FNCONFIGS[qid];
+  const fnEl=document.getElementById("footnote");
+  fnEl.style.background=fn.bg; fnEl.style.borderColor=fn.bc;
+  document.getElementById("fntitle").textContent=fn.title;
+  document.getElementById("fntitle").style.color=fn.tc;
+  document.getElementById("fnbody").textContent=fn.body;
+
+  // Stream FALLBACK text (no API call — demo mode)
+  const text=FALLBACKS[qid];
+  const textEl=document.getElementById("claudetxt");
+  textEl.innerHTML='<span style="animation:blink 1s infinite">▋</span>';
+  let i=0;
+  const iv=setInterval(()=>{
+    if(i<text.length){ textEl.innerHTML=text.slice(0,++i)+'<span style="animation:blink 1s infinite">▋</span>'; }
+    else{ textEl.innerHTML=text; clearInterval(iv); isLoading=false; document.querySelectorAll(".qb").forEach(b=>b.disabled=false); }
+  },11);
+}
+
+/* ── EXPORT VIEW ── */
+function exportView(){
+  const visible=PORTFOLIO.filter(p=>{
+    const el=document.querySelector(`.pi[data-id="${p.id}"]`);
+    return el&&!el.classList.contains("hidden");
+  });
+  const lines=visible.map(p=>`${p.id} | ${p.name} | ${p.bu} | ${p.rag} | ${Math.round(p.spent/p.budget*100)}% burn | ${p.milestoneStatus}${p.gbsDep?" | ⚙ GBS dep":""}`);
+  const txt="APCP Portfolio Export — "+new Date().toLocaleDateString("en-GB")+"\n\n"+lines.join("\n");
+  navigator.clipboard.writeText(txt).then(()=>{
+    const btn=document.querySelector(".export-btn");
+    btn.textContent="✓ Copied";
+    setTimeout(()=>btn.textContent="↗ Export View",1800);
+  }).catch(()=>{});
+}
+</script>
+</body>
+</html>
